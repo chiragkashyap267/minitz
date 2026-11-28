@@ -52,6 +52,8 @@ try{
    throw new RuntimeException('Webhook validation failed; private checkout closed.');
   }
   echo "PASS hosted webhook accepts valid signatures and rejects invalid signatures.\n";
+  if(Illuminate\Support\Facades\Artisan::call('minitz:test-product')!==0)throw new RuntimeException('Test product setup failed.');
+  echo Illuminate\Support\Facades\Artisan::output();
  }
  echo 'Razorpay keys installed privately. Mode: '.(str_starts_with($id,'rzp_test_')?'TEST':'LIVE').PHP_EOL;
  echo 'Webhook secret configured: '.(!empty($parsed['RAZORPAY_WEBHOOK_SECRET'])?'YES':'NO').PHP_EOL;

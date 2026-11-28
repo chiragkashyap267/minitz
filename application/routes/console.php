@@ -39,3 +39,17 @@ Artisan::command('minitz:work {--limit=30}',function(){
  try{$expiry=\App\Services\PaymentGateway::expire($limit);$refunds=\App\Services\PaymentGateway::processRefunds($limit);$mail=\App\Services\OrderNotifications::deliver($limit);$summary=compact('expiry','refunds','mail');file_put_contents(storage_path('framework/minitz-worker-last-run.json'),json_encode(['at'=>now()->toIso8601String()]+$summary),LOCK_EX);$this->line(json_encode($summary));}
  finally{flock($lock,LOCK_UN);fclose($lock);}
 });
+
+// Explicit owner SSH setup; existing merchant products are preserved.
+Artisan::command('minitz:test-product',function(){
+ if(!config('store.test_checkout_enabled')||!str_starts_with((string)config('store.key_id'),'rzp_test_')||!is_file(storage_path('private-preview-enabled'))||is_file(storage_path('public-store-enabled'))){$this->error('Private Razorpay test setup required.');return 1;}
+ $sku='MZ-CHECKOUT-TEST-01';$slug='artisanal-garam-masala-test-pack';
+ if(\Illuminate\Support\Facades\DB::table('products')->where('sku',$sku)->exists()){$this->info('Checkout test product already exists; current edits preserved.');return 0;}
+ if(\Illuminate\Support\Facades\DB::table('products')->where('slug',$slug)->exists()){$this->error('Product URL is in use; existing product preserved.');return 1;}
+ \Illuminate\Support\Facades\DB::transaction(function()use($sku,$slug){
+  $now=now();
+  \Illuminate\Support\Facades\DB::table('product_categories')->insertOrIgnore(['name'=>'Spice blends','slug'=>'spice-blends','created_at'=>$now,'updated_at'=>$now]);
+  \Illuminate\Support\Facades\DB::table('products')->insert(['name'=>'Artisanal Garam Masala - Test Pack','slug'=>$slug,'sku'=>$sku,'category'=>'Spice blends','price'=>1000,'compare_price'=>null,'weight'=>'50 g','description'=>'A little kitchen magic for your next meal.','ingredients'=>'Refer to the pack label for the complete ingredient list.','allergens'=>'Refer to the pack label for allergen information.','colour'=>'orange','image'=>'assets/brand/garam-masala.png','stock'=>50,'active'=>true,'is_bestseller'=>false,'featured_rank'=>0,'created_at'=>$now,'updated_at'=>$now]);
+ });
+ $this->info('Added editable checkout test product: /shop/artisanal-garam-masala-test-pack (INR 10).');
+})->purpose('Add one editable product for owner sandbox acceptance testing');
