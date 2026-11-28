@@ -73,8 +73,9 @@ HOSTED EVIDENCE ALREADY PROVIDED BY OWNER
 - At least two sandbox orders were shown Paid in admin/customer screens.
 - SMTP self-test and actual customer password reset were received/completed.
 - Every-minute order-worker cron has run successfully.
-The newer callback return still failed on the last deployed release; this
-report does not claim that hosted failure is fixed before redeployment.
+Owner subsequently confirmed the fixed callback reaches the Thank-you/Paid
+receipt, order-confirmation email arrived, and cancellation plus its email
+also worked. Provider-confirmed refund completion is still not established.
 
 REQUIRED BEFORE PUBLIC LAUNCH
 1. Deploy this fix, get callback 303 checks on minitz.in and minitz.shop,
@@ -121,3 +122,15 @@ Use Windows PowerShell:
 This keeps Coming Soon and test mode, preserves private .env/DB/uploads,
 creates backups and prints the hosted audit. Do not run hostinger-publish.sh
 until the owner explicitly approves the final public launch.
+
+CANCELLATION ALERT UPDATE
+Added red pending-cancellation counts on Orders navigation and the admin
+header, a review alert on every admin page, row labels and a pending-only
+order filter. The admin-only no-store endpoint returns only a count. Open
+panels poll every 30 seconds while visible; approved/rejected requests leave
+the pending count. Local notification HTTP integration, existing 13 admin
+screens/editor flows and cancellation/return controls passed. This update
+requires owner-side deployment; historical completed requests do not show
+as pending alerts. The full 28-suite result file predates this notification
+change; the added notification suite and affected admin/lifecycle suites
+were run separately rather than claiming a new full-suite count.

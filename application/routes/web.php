@@ -61,6 +61,7 @@ Route::post('/payments/webhook',[S::class,'webhook'])->middleware('throttle:webh
 Route::get('/admin/login',[S::class,'login']);
 Route::post('/admin/login',[S::class,'authenticate'])->middleware('throttle:admin-login');
 Route::middleware('admin')->group(function(){
+ Route::get('/admin/notifications',[A::class,'notifications']);
  Route::post('/admin/logout',[S::class,'logout']);
  Route::get('/admin',[S::class,'admin']);
  Route::get('/admin/newsletter',[N::class,'dashboard']);
