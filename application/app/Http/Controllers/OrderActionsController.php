@@ -4,7 +4,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Services\{Cart,OrderLifecycle,PaymentGateway,OrderNotifications};
 class OrderActionsController extends StoreController {
- public function notifications(){return response()->json(['pending_cancellations'=>\App\Services\AdminNotifications::pendingCancellations()])->header('Cache-Control','no-store, private');}
+ public function notifications(Request $r){
+  $data=['pending_cancellations'=>\App\Services\AdminNotifications::pendingCancellations()];$raw=$r->query('order_ids','');
+  if($raw!==''){
+   abort_unless(is_string($raw)&&strlen($raw)<=400&&preg_match('/^[0-9]+(?:,[0-9]+){0,29}$/D',$raw),422);
+   $ids=array_unique(array_map('intval',explode(',',$raw)));
+   $refunds=DB::table('order_refunds')->whereIn('order_id',$ids)->get()->keyBy('order_id');
+   $pending=DB::table('order_requests')->whereIn('order_id',$ids)->where('kind','cancel')->where('status','requested')->pluck('order_id')->all();
+   $data['orders']=DB::table('orders')->whereIn('id',$ids)->get()->map(function($order)use($refunds,$pending){$refund=$refunds->get($order->id);return ['id'=>$order->id,'html'=>view('partials.admin-order-status',compact('order','refund')+['pendingCancellation'=>in_array($order->id,$pending)])->render(),'refund_html'=>view('partials.admin-refund-summary',compact('refund')+['showReference'=>true])->render()];})->all();
+  }
+  return response()->json($data)->header('Cache-Control','no-store, private');
+ }
+
  private function owned(string $token):object {$o=DB::table('orders')->where('token',$token)->first();abort_unless($o&&(in_array($token,session('order_tokens',[]),true)||session('admin_authenticated')||($o->customer_id&&Cart::customer()?->id===$o->customer_id)),404);return $o;}
  public function emailAccess(Request $r,string $token){abort_unless($r->hasValidSignature(),403);abort_unless(DB::table('orders')->where('token',$token)->exists(),404);$tokens=session('order_tokens',[]);if(!in_array($token,$tokens,true)){$tokens[]=$token;session(['order_tokens'=>array_slice($tokens,-30)]);}$receiptTokens=$r->session()->get('payment_return_tokens',[]);if(!in_array($token,$receiptTokens,true))$receiptTokens[]=$token;$r->session()->put('payment_return_tokens',array_slice($receiptTokens,-30));$r->session()->regenerate();return redirect('/orders/'.$token)->header('Cache-Control','no-store, private')->header('Referrer-Policy','no-referrer');}
  public function requestChange(Request $r,string $token){$o=$this->owned($token);$d=$r->validate(['kind'=>'required|in:cancel,return','reason'=>'required|string|min:5|max:1000']);

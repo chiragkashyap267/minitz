@@ -24,7 +24,21 @@ try:
  assert json.load(request(a,'/admin/notifications'))['pending_cancellations']==baseline
  assert db.execute('SELECT status FROM order_requests WHERE id=?',(qid,)).fetchone()[0]=='approved'
  page=request(a,'/admin/orders?requests=cancel').read().decode();assert 'MZ-'+str(oid).zfill(5) not in page
- print('PASS admin-only JSON count, no-store headers, pending request badges/filter across admin pages, resolved requests clear automatically; no external mail/refunds.')
+ # Refund outcome is displayed independently of cancellation; polling reads
+ # persisted provider-confirmed data rather than guessing from order status.
+ for state,label in [('queued','Refund pending'),('pending','Refund processing'),('failed','Refund failed'),('processed','Refunded')]:
+  db.execute('UPDATE order_refunds SET status=?,provider_id=? WHERE order_id=?',(state,'rfnd_notice_fixture',oid));db.commit()
+  payload=json.load(request(a,f'/admin/notifications?order_ids={oid}'));assert len(payload['orders'])==1
+  row=payload['orders'][0];assert row['id']==oid and label in row['html'] and '\u20b910' in row['html']
+  assert 'Cancelled' in row['html'] and 'rfnd_notice_fixture' in row['refund_html']
+  assert '@if' not in row['html']+row['refund_html'] and '@endif' not in row['html']+row['refund_html']
+  if state!='processed':assert 'Refunded' not in row['html']
+  assert 'notification-'+tag+'@example.test' not in json.dumps(payload)
+ page=request(a,'/admin/orders?q='+urllib.parse.quote('Notification QA '+tag)).read().decode();assert 'refund-processed' in page and 'Refunded' in page
+ try:
+  request(a,'/admin/notifications?order_ids=bad');raise AssertionError('Malformed order IDs accepted')
+ except urllib.error.HTTPError as e:assert e.code==422
+ print('PASS admin-only JSON count, no-store headers, pending request badges/filter across admin pages, resolved requests clear automatically, queued/pending/failed/processed refund labels and amount stay consistent; no external mail/refunds.')
 finally:
  if oid is not None:db.execute('DELETE FROM orders WHERE id=?',(oid,));db.commit()
  db.close()
