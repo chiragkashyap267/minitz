@@ -18,6 +18,7 @@
 </head>
 <body class="@yield('bodyClass')">
 @include('partials.brand-intro')
+@if(\App\Services\CheckoutAvailability::privateTest())<div class="notice" role="status">Razorpay TEST MODE · Simulated payments only. No real money is collected or parcel dispatched.</div>@endif
 <a class="skip" href="#main">Skip to content</a>
 @include('partials.announcement')
 <header class="site-header"><a class="wordmark" href="/" aria-label="Minitz home"><img class="brand-logo" src="/assets/brand/logo.png" width="157" height="58" alt="Minitz"></a><nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="/shop" @class(['active'=>request()->is('shop*')])>Shop now</a><a href="/recipes" @class(['active'=>request()->is('recipes*')])>The kitchen</a><a href="/blogs">Food stories</a><a href="/pages/about">Our story</a><a href="/pages/team">Our team</a><a href="/pages/contact">Say hello</a></nav><div class="nav-actions">@include('partials.account-menu')<a class="icon-button cart-trigger" href="/cart" data-open-cart aria-label="Open cart" aria-haspopup="dialog" aria-controls="cart-drawer">@include('partials.icon',['icon'=>'cart'])<span class="cart-badge" data-cart-count @if(!$cartCount) hidden @endif>{{ $cartCount }}</span></a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle menu">@include('partials.icon',['icon'=>'menu'])</button></div></header>

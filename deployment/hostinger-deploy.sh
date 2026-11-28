@@ -23,6 +23,7 @@ echo "Creating private code, uploads and database backups..."
 tar --exclude='./.git' -czf "$backup/site.tar.gz" -C "$root" .
 php "$release/deployment/hostinger-backup.php" "$root" "$backup/database.sql"
 # Keep visitors on Coming Soon while installing and migrating.
+if [[ -f "$root/application/storage/public-store-enabled" ]]; then mv "$root/application/storage/public-store-enabled" "$backup/previous-public-marker"; fi
 if [[ -f "$root/application/storage/private-preview-enabled" ]]; then mv "$root/application/storage/private-preview-enabled" "$backup/previous-preview-marker"; fi
 trap 'rm -f "$root/application/storage/private-preview-enabled"; echo "Deployment stopped. Private preview disabled. Backup: $backup"' ERR
 # Release has no .env, vendor, runtime uploads or database files; retain the server copies.
