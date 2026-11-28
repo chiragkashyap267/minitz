@@ -54,6 +54,8 @@ Route::post('/checkout',[S::class,'placeOrder'])->middleware('throttle:checkout'
 Route::get('/order-access/{token}',[A::class,'emailAccess'])->name('order.email-access')->middleware('throttle:payments');
 Route::get('/orders/{token}',[S::class,'order']);
 Route::post('/orders/{token}/request',[A::class,'requestChange'])->middleware('throttle:checkout');
+Route::post('/payments/return/{token}',[\App\Http\Controllers\PaymentReturnController::class,'receive'])->name('payment.return')->middleware(['signed','throttle:payments'])->withoutMiddleware([\Illuminate\Session\Middleware\StartSession::class,\Illuminate\View\Middleware\ShareErrorsFromSession::class]);
+Route::get('/payments/complete/{token}',[\App\Http\Controllers\PaymentReturnController::class,'complete'])->name('payment.complete')->middleware(['signed','throttle:payments']);
 Route::post('/payments/verify',[S::class,'verifyPayment'])->middleware('throttle:payments');
 Route::post('/payments/webhook',[S::class,'webhook'])->middleware('throttle:webhook');
 Route::get('/admin/login',[S::class,'login']);
