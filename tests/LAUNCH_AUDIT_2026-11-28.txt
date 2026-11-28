@@ -1,0 +1,123 @@
+MINITZ LAUNCH AUDIT - 28 NOVEMBER 2026
+
+VERDICT
+Do not open public ordering yet. The code fixes below passed local checks;
+hosted deployment and the acceptance checks below are still required.
+Public Coming Soon must remain on both domains during testing.
+
+REPRODUCED BLOCKER AND FIX
+The payment return route produced HTTP 500: Session store not set on request.
+The previous change removed StartSession but retained the CSRF middleware,
+which still attempted to create an XSRF cookie from a missing session.
+The callback now excludes both session and CSRF middleware; it still requires
+an expiring signed application URL and verifies Razorpay's payment signature,
+provider order/payment IDs, amount, INR currency and captured status.
+Malformed input returns 422; forged signatures return 403. Provider outages
+return to the pending receipt and never mark an unverified order paid.
+Cross-site callback POSTs do not replace the existing browser session cookie.
+
+ADDITIONAL AUDIT FIXES
+- Added real HTTP-kernel callback tests, rather than controller-only calls.
+- Fixed the test runner: a zero PHP exit code alone no longer means PASS.
+  Every suite must also report its explicit PASS result.
+- Signed email receipt links can open the one authorised receipt during
+  private preview, including a new browser. Tampered links remain rejected.
+- Added a hosted audit to the existing PowerShell deployment command.
+  It checks callback POST routing on BOTH domains before another payment,
+  and prints content/queue/worker/catalogue readiness without secret values.
+
+AUTOMATED AUDIT
+28/28 local suites passed. PHP suites use local fixtures/transactions and
+fake or in-memory provider/mail transports. They do not establish hosted
+payment, refund or customer-inbox delivery success.
+
+PASS smoke
+PASS admin_editing
+PASS homepage_experience
+PASS catalogue_editor
+PASS variants
+PASS pricing
+PASS blogs
+PASS broadcast
+PASS product_experience
+PASS community
+PASS contact
+PASS newsletter
+PASS password_reset
+PASS order_requests
+PASS tracking
+PASS commerce
+PASS fallback
+PASS youtube
+PASS payment
+PASS payment_return
+PASS payment_return_http
+PASS order_email
+PASS missing_settings
+PASS order_lifecycle
+PASS private_preview
+PASS private_test_checkout
+PASS mail_transport
+PASS production_mode
+
+VISUAL SPOT CHECKS
+At 390 x 844: mobile shop uses two product columns, cart drawer is usable,
+checkout input labels are present and no horizontal document overflow was
+observed on shop, product and checkout. Test product cover loaded correctly.
+These are local spot checks, not an exhaustive real-device/browser matrix.
+Local demo notices remain local-only; hosted STORE_DEMO=false is preserved.
+
+HOSTED EVIDENCE ALREADY PROVIDED BY OWNER
+- Database persistent read/write and required storage paths passed.
+- Test Razorpay API authentication and webhook signature probes passed.
+- At least two sandbox orders were shown Paid in admin/customer screens.
+- SMTP self-test and actual customer password reset were received/completed.
+- Every-minute order-worker cron has run successfully.
+The newer callback return still failed on the last deployed release; this
+report does not claim that hosted failure is fixed before redeployment.
+
+REQUIRED BEFORE PUBLIC LAUNCH
+1. Deploy this fix, get callback 303 checks on minitz.in and minitz.shop,
+   and run a new test payment from desktop and phone. Verify order receipt,
+   exactly one Paid order, correct stock/coupon effect and the customer email.
+   A 500 return page does not prove the payment failed: check existing Paid
+   orders before retrying any old payment.
+2. Perform a real Razorpay SANDBOX cancellation/refund through admin, cron,
+   provider refund status and customer email. Unit tests alone are insufficient.
+3. Replace or archive all demo catalogue records and the INR 10 test product;
+   finalise real SKUs, variants, stock, prices/MRP, ingredient/allergen labels,
+   pack weights and original product photographs.
+4. Publish business-approved privacy/terms/shipping/returns/payment policies;
+   confirm support email, phone, WhatsApp, social links and delivery charges.
+   The private test override does not approve draft policies for real sales.
+5. Agree the shipping operating process: order booking in Shiprocket is
+   currently manual; courier, AWB and HTTPS tracking link are entered in admin.
+   Test tracking and shipment/delivery emails with that workflow. There is no
+   direct Shiprocket API automation in the current authorised scope.
+6. Configure approved LIVE Razorpay keys, matching live webhook and capture
+   settings, then perform a controlled live acceptance test before public
+   checkout activation. Keep test checkout/public launch switches separate.
+7. Remove test/sample media and unapproved marketing copy, validate the lab
+   report's draft status with the owner, and confirm which sample videos/TV
+   content should be published. Final owner content approval is pending.
+8. Verify private backups can be restored and decide who monitors worker,
+   SMTP failures and refunds needing attention after launch.
+
+FUNCTIONAL LIMITS / OPTIONAL FOLLOW-UP
+- Newsletter signups and consent persist; campaigns, welcome emails, Brevo
+  sync and abandoned-cart automation are not implemented.
+- Contact forms save messages to the admin dashboard; email alerts for them
+  are not configured. This was previously deferred by the owner.
+- Courier API automation, live streaming and final video assets depend on the
+  external setup/content; they are separate from payment readiness.
+- This audit does not certify tax/GST invoice/accounting requirements. The
+  business must confirm its invoice/tax needs and the intended implementation.
+- Primary-domain canonical tags, sitemap/search indexing and analytics are a
+  final launch check, not evidence of a tested marketing/SEO setup.
+
+DEPLOYMENT
+Use Windows PowerShell:
+& "D:\Next JS apps\minitz-website\deployment\hostinger-razorpay-setup.ps1" -EnableTestCheckout
+This keeps Coming Soon and test mode, preserves private .env/DB/uploads,
+creates backups and prints the hosted audit. Do not run hostinger-publish.sh
+until the owner explicitly approves the final public launch.

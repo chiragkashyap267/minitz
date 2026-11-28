@@ -21,7 +21,7 @@ try {
  $minitzRemote = "curl -fsSL https://raw.githubusercontent.com/chiragkashyap267/minitz/$minitzRelease/deployment/hostinger-razorpay-setup.php -o /tmp/minitz-razorpay-setup.php && php /tmp/minitz-razorpay-setup.php"
  if ($EnableTestCheckout) {
   # Buffer SSH stdin privately before the deployment's subprocesses run.
-  $minitzRemote = 'umask 077; minitz_payload=$(mktemp) || exit 1; trap ''rm -f "$minitz_payload"'' EXIT; cat > "$minitz_payload" || exit 1; curl -fsSL https://raw.githubusercontent.com/chiragkashyap267/minitz/{0}/deployment/hostinger-deploy.sh -o /tmp/minitz-private-deploy.sh && bash /tmp/minitz-private-deploy.sh {0} && php "$HOME/domains/minitz.shop/public_html/deployment/hostinger-razorpay-setup.php" < "$minitz_payload"' -f $minitzRelease
+  $minitzRemote = 'umask 077; minitz_payload=$(mktemp) || exit 1; trap ''rm -f "$minitz_payload"'' EXIT; cat > "$minitz_payload" || exit 1; curl -fsSL https://raw.githubusercontent.com/chiragkashyap267/minitz/{0}/deployment/hostinger-deploy.sh -o /tmp/minitz-private-deploy.sh && bash /tmp/minitz-private-deploy.sh {0} && php "$HOME/domains/minitz.shop/public_html/deployment/hostinger-razorpay-setup.php" < "$minitz_payload" && php "$HOME/domains/minitz.shop/public_html/deployment/hostinger-launch-audit.php"' -f $minitzRelease
  }
  Write-Host 'Connecting to Hostinger. Enter the SSH password if prompted; Razorpay keys stay hidden.'
  $minitzPayload | & ssh -o ConnectTimeout=15 -p 65002 u112743126@89.116.133.187 $minitzRemote

@@ -1,0 +1,142 @@
+[
+  {
+    "suite": "smoke",
+    "passed": true,
+    "seconds": 6.46
+  },
+  {
+    "suite": "admin_editing",
+    "passed": true,
+    "seconds": 13.47
+  },
+  {
+    "suite": "homepage_experience",
+    "passed": true,
+    "seconds": 2.91
+  },
+  {
+    "suite": "catalogue_editor",
+    "passed": true,
+    "seconds": 5.65
+  },
+  {
+    "suite": "variants",
+    "passed": true,
+    "seconds": 10.95
+  },
+  {
+    "suite": "pricing",
+    "passed": true,
+    "seconds": 3.34
+  },
+  {
+    "suite": "blogs",
+    "passed": true,
+    "seconds": 5.0
+  },
+  {
+    "suite": "broadcast",
+    "passed": true,
+    "seconds": 3.84
+  },
+  {
+    "suite": "product_experience",
+    "passed": true,
+    "seconds": 10.04
+  },
+  {
+    "suite": "community",
+    "passed": true,
+    "seconds": 5.23
+  },
+  {
+    "suite": "contact",
+    "passed": true,
+    "seconds": 2.85
+  },
+  {
+    "suite": "newsletter",
+    "passed": true,
+    "seconds": 3.11
+  },
+  {
+    "suite": "password_reset",
+    "passed": true,
+    "seconds": 6.19
+  },
+  {
+    "suite": "order_requests",
+    "passed": true,
+    "seconds": 6.26
+  },
+  {
+    "suite": "tracking",
+    "passed": true,
+    "seconds": 3.11
+  },
+  {
+    "suite": "commerce",
+    "passed": true,
+    "seconds": 13.15
+  },
+  {
+    "suite": "fallback",
+    "passed": true,
+    "seconds": 1.54
+  },
+  {
+    "suite": "youtube",
+    "passed": true,
+    "seconds": 0.07
+  },
+  {
+    "suite": "payment",
+    "passed": true,
+    "seconds": 0.23
+  },
+  {
+    "suite": "payment_return",
+    "passed": true,
+    "seconds": 0.26
+  },
+  {
+    "suite": "payment_return_http",
+    "passed": true,
+    "seconds": 0.34
+  },
+  {
+    "suite": "order_email",
+    "passed": true,
+    "seconds": 0.27
+  },
+  {
+    "suite": "missing_settings",
+    "passed": true,
+    "seconds": 0.31
+  },
+  {
+    "suite": "order_lifecycle",
+    "passed": true,
+    "seconds": 0.29
+  },
+  {
+    "suite": "private_preview",
+    "passed": true,
+    "seconds": 0.2
+  },
+  {
+    "suite": "private_test_checkout",
+    "passed": true,
+    "seconds": 0.2
+  },
+  {
+    "suite": "mail_transport",
+    "passed": true,
+    "seconds": 0.27
+  },
+  {
+    "suite": "production_mode",
+    "passed": true,
+    "seconds": 0.23
+  }
+]
