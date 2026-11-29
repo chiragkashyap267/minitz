@@ -7,7 +7,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','Minitz — a little kitchen magic')</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/customer-help.css?v=1"><script src="/assets/customer-help.js?v=1" defer></script><link rel="stylesheet" href="/assets/newsletter.css?v=3"><script src="/assets/newsletter.js?v=1" defer></script><link rel="stylesheet" href="/assets/intro.css?v=1"><script src="/assets/intro.js?v=1"></script>
+<link rel="stylesheet" href="/assets/customer-help.css?v=1"><script src="/assets/customer-help.js?v=1" defer></script><link rel="stylesheet" href="/assets/newsletter.css?v=3"><script src="/assets/newsletter.js?v=2" defer></script><link rel="stylesheet" href="/assets/intro.css?v=1"><script src="/assets/intro.js?v=1"></script>
 <link rel="stylesheet" href="/assets/account-menu.css?v=2"><script src="/assets/account-menu.js?v=1" defer></script><link rel="stylesheet" href="/assets/store.css?v=2"><link rel="stylesheet" href="/assets/announcement.css?v=1"><link rel="stylesheet" href="/assets/forms.css?v=1"><script src="/assets/variants.js?v=1" defer></script>
 <link rel="stylesheet" href="/assets/experience.css?v=2"><link rel="stylesheet" href="/assets/team.css?v=1">
 <link rel="stylesheet" href="/assets/paper-story.css?v=6">
