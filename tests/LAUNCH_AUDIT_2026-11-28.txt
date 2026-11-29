@@ -134,3 +134,11 @@ requires owner-side deployment; historical completed requests do not show
 as pending alerts. The full 28-suite result file predates this notification
 change; the added notification suite and affected admin/lifecycle suites
 were run separately rather than claiming a new full-suite count.
+
+29 NOVEMBER 2026 UPDATE
+Owner confirms refund flow works. Newsletter signup is available from popup,
+page and footer, with consent, deduplication and admin subscriber CSV. The
+footer form preserves a previous subscriber name if submitted email-only.
+Home and Say hello contact forms persist into admin Messages; focused HTTP
+checks verify validation, CSRF, email normalization and escaped private inbox
+content. Brevo, campaigns and contact-message email alerts remain deferred.

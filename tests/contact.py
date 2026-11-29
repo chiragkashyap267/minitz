@@ -24,9 +24,10 @@ try:
   status,html=req(page);assert status==200 and 'action="/contact"' in html
  assert 'Contact messages' not in req('/admin/messages')[1]
  for source in ['home','contact']:
-  status,html=req('/contact',dict(name=tag,email='qa@example.com',message='<script>alert(1)</script>',source=source))
+  status,html=req('/contact',dict(name=tag,email=' QA@EXAMPLE.COM ',message='<script>alert(1)</script>',source=source))
   assert status==200 and 'Your message has been received' in html
  assert db.execute('select count(*) from contact_messages where name=?',(tag,)).fetchone()[0]==2
+ assert all(row[0]=='qa@example.com' for row in db.execute('select email from contact_messages where name=?',(tag,)))
  req('/contact',dict(name=tag,email='bad-email',message='test',source='home'))
  assert db.execute('select count(*) from contact_messages where name=?',(tag,)).fetchone()[0]==2
  try:
